@@ -69,7 +69,7 @@ Run the notebooks from the repository root:
 
 ## Use of generative AI
 
-A generative AI tool drafted the first list of landfall dates, which we then checked one by one against the NHC Tropical Cyclone Reports; three dates were corrected (see [`docs/landfall_dates_nhc.md`](docs/landfall_dates_nhc.md)). We also used Claude (Anthropic) to help draft and edit the paper. The research design, analysis and conclusions are our own.
+We used Claude Opus 5.5 (Anthropic) to draft the first list of landfall dates, which we then checked one by one against the NHC Tropical Cyclone Reports; three dates were corrected (see [`docs/landfall_dates_nhc.md`](docs/landfall_dates_nhc.md)). We also used it to help draft and edit the paper. The research design, analysis and conclusions are our own.
 
 ## Acknowledgments
 

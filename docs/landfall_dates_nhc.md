@@ -10,10 +10,7 @@ NHC times are in UTC and were converted to local time (EDT = UTC−4, CDT = UTC�
 
 ## How the dates were made
 
-1. **Draft.** The first list of dates was drafted with generative AI.
-   - Tool and version: _TODO (fill in)_
-   - Date used: _TODO_
-   - Prompt: _TODO (paste the exact prompt; if it can't be recovered, write the best reconstruction and label it "reconstructed")_
+1. **Draft.** The first list of dates was drafted with Claude Opus 5.5 (Anthropic).
 2. **Check.** Every storm–state date (13 rows below) was compared with the NHC TCR for that storm, using the storm-history section and the best-track table.
 3. **Fix.** Dates that did not follow the rule were corrected (see "Changes" below), and the notebook was rerun.
 

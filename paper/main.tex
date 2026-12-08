@@ -3,8 +3,6 @@
 %%
 %% Overleaf: upload main.tex, references.bib and the figures/ folder (or the zip),
 %% then compile with pdfLaTeX. The acmart class is built into Overleaf.
-%%
-%% Search for "TODO" before submitting: a few items need your input.
 
 \documentclass[sigconf,nonacm]{acmart}
 
@@ -45,7 +43,7 @@
 }
 
 \author{Toby Zhang}
-\email{toz010@ucsd.edu} % TODO: Toby's email
+\email{toz010@ucsd.edu}
 \affiliation{%
   \institution{University of California San Diego}
   \city{La Jolla}
@@ -298,8 +296,7 @@ The same track data also let us test a county-level day 0. Our main analysis giv
 
 \subsection{Use of generative AI}
 
-A generative AI tool drafted the first list of landfall dates, which we verified against NHC reports (\secref{sec:day0}). % TODO: name the tool and version, the date used, and paste the exact prompt (or a labeled reconstruction) here and in docs/landfall_dates_nhc.md.
-The tool and prompt are in the repository. We also used Claude (Anthropic) to help draft and edit this report; the analysis and conclusions are our own. % TODO: if AI tools also helped write analysis code, say so here.
+We used Claude Opus 5.5 (Anthropic) to draft the first list of landfall dates, which we verified against NHC reports (\secref{sec:day0}), and to help draft and edit this report. The analysis and conclusions are our own.
 
 %% =====================================================================
 \begin{figure*}[t]
