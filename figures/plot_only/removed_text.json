@@ -1,0 +1,129 @@
+{
+  "income_outcome_example.png": {
+    "title": "",
+    "footnote": []
+  },
+  "income_outcome_example_combined.png": {
+    "title": "Hurricane Ida: damaged Louisiana parishes vs. comparison counties",
+    "footnote": [
+      "Comparison counties = same state, same day, no recent disaster.\nResponse = gap between the two lines, minus that gap's average over the baseline days. Landfall response = average over the hit days (0 and +1)."
+    ]
+  },
+  "income_sample.png": {
+    "title": "",
+    "footnote": []
+  },
+  "income_storm_table.png": {
+    "title": "",
+    "footnote": [
+      "Seven hurricanes, 424 county-events, with low-, middle- and high-income counties in every storm",
+      "County-event = one county hit by one storm (a county hit twice counts twice). Damaged = FEMA approved household aid. Income thirds use national cut points (\\$48k and \\$58k).\nBar length = county-events; the total row is scaled to its own width. Day 0 is set per state from the NHC reports. Sources: FEMA, Meta Movement Range Maps, ACS 2016–2020."
+    ]
+  },
+  "income_sample_map.png": {
+    "title": "Our sample: 264 counties, 7 hurricanes, 14 states (2020–2021)",
+    "footnote": [
+      "Counties with a FEMA hurricane declaration and complete Meta mobility and ACS income data. Boundaries: US Census Bureau, 2020."
+    ]
+  },
+  "income_by_group.png": {
+    "title": "County income in each storm-state group (county count in brackets)",
+    "footnote": []
+  },
+  "income_response_heatmap.png": {
+    "title": "Movement vs. comparison counties, by group and day (county count in brackets)",
+    "footnote": []
+  },
+  "income_landfall_by_storm.png": {
+    "title": "Landfall response of each county, by storm (county count in brackets)",
+    "footnote": []
+  },
+  "income_response_by_storm.png": {
+    "title": "Movement vs. comparison counties around landfall, by storm",
+    "footnote": []
+  },
+  "income_response_by_storm_stay.png": {
+    "title": "Staying put vs. comparison counties around landfall, by storm",
+    "footnote": []
+  },
+  "income_gap_pooled.png": {
+    "title": "",
+    "footnote": []
+  },
+  "income_gap_warnings.png": {
+    "title": "No income gap when watches go out; it is clearest on landfall day",
+    "footnote": [
+      "Shading: median day of the first NWS hurricane, tropical storm or storm surge watch (day -2) and first warning (day -1) in each sample county.\nSource: NWS alerts via FEMA IPAWS."
+    ]
+  },
+  "income_gap_alert_span.png": {
+    "title": "No income gap while watches and warnings go out; it is clearest on landfall day",
+    "footnote": [
+      "Shading: days -3 to -1, when 97% of alerted sample county-events got their first NWS hurricane, tropical storm or storm surge watch or warning.\nSource: NWS alerts via FEMA IPAWS."
+    ]
+  },
+  "income_alert_timing.png": {
+    "title": "When the 424 sample county-events got their first watch or warning",
+    "footnote": [
+      "Shading: median day of the first watch (day -2) and first warning (day -1).\nWatches and warnings = NWS hurricane, tropical storm or storm surge alerts.\n119 county-events (Fred, Ida remnants) got only flash flood alerts. Source: NWS alerts via FEMA IPAWS."
+    ]
+  },
+  "income_gap_pooled_terciles.png": {
+    "title": "",
+    "footnote": []
+  },
+  "income_gap_alert_span_terciles.png": {
+    "title": "Income thirds: no gap while watches and warnings go out; it opens on landfall day",
+    "footnote": [
+      "Thirds of income within each storm x state group. Shading: days -3 to -1, when 97% of alerted sample county-events got their first NWS hurricane, tropical storm or storm surge watch or warning.\nSource: NWS alerts via FEMA IPAWS."
+    ]
+  },
+  "income_response_by_storm_terciles.png": {
+    "title": "Movement vs. comparison counties around landfall, by storm and income third",
+    "footnote": []
+  },
+  "income_response_by_storm_stay_terciles.png": {
+    "title": "Staying put vs. comparison counties around landfall, by storm and income third",
+    "footnote": []
+  },
+  "income_dumbbell.png": {
+    "title": "The higher-income half dropped more in 10 of 14 groups",
+    "footnote": []
+  },
+  "income_binned.png": {
+    "title": "Within a storm and state, richer counties drop somewhat more at landfall",
+    "footnote": []
+  },
+  "income_slope_by_storm.png": {
+    "title": "Income slope by storm (county count in brackets; intervals cut off at the plot edge)",
+    "footnote": []
+  },
+  "income_slope_robustness.png": {
+    "title": "The income slope under each check (thin vertical line = main estimate)",
+    "footnote": []
+  },
+  "income_slope_robustness_short.png": {
+    "title": "The slope stays negative under every check; the placebo is near zero",
+    "footnote": [
+      "Slope in pp per log-unit of income (−5.6 ≈ a 3.9 pp larger drop when income doubles), within storm × state. Bars = 95% intervals from resampling whole storms.\nBelow the line: splitting by damage shrinks the slope and both intervals include 0, so damage explains part of the gap."
+    ]
+  },
+  "income_window_sensitivity.png": {
+    "title": "Movement: the gap is a landfall-day effect. Strongest on day 0, fading after, absent before landfall",
+    "footnote": [
+      "Within storm x state. Bars = 95% intervals from resampling whole storms. Gray rows = windows before landfall (expect about 0 if there is no early gap). Thin vertical line = main window (days 0 to +1)."
+    ]
+  },
+  "income_near_far.png": {
+    "title": "Near vs. far from the storm's path: no clear difference in the income gap",
+    "footnote": [
+      "Bars = plain averages of each half. Gap = higher minus lower half compared within storm x state and distance band (like for like), 95% intervals from resampling whole storms.\nThe plain averages differ more than the like-for-like gap because the far band mixes storms and states. Distance: county population center to the storm center's path (NHC HURDAT2)."
+    ]
+  },
+  "income_near_far_map.png": {
+    "title": "Close-up: landfall movement by distance from the storm's path (Laura, Delta, Ida)",
+    "footnote": [
+      "Counties in the sample only (Gulf states). Boundaries: US Census Bureau, 2020. Path: NHC HURDAT2. Distance measured from each county's population center (Census 2020)."
+    ]
+  }
+}

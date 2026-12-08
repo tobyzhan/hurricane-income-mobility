@@ -1,0 +1,728 @@
+%% DSC 190 Final Paper
+%% Ethan Lam and Toby Zhang
+%%
+%% Overleaf: upload main.tex, references.bib and the figures/ folder (or the zip),
+%% then compile with pdfLaTeX. The acmart class is built into Overleaf.
+%%
+%% Search for "TODO" before submitting: a few items need your input.
+
+\documentclass[sigconf,nonacm]{acmart}
+
+%% ---------- Packages and settings ----------
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{multicol}
+\renewcommand{\_}{\textunderscore\allowbreak}
+
+\settopmatter{printacmref=false, printccs=false, printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small}                      % slightly smaller figure and table captions
+
+%% Short macros
+\newcommand{\pp}{\,pp}                         % percentage points
+\newcommand{\ci}[2]{(#1 to #2)}                % 95% interval
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\newcommand{\secref}[1]{Section~\ref{#1}}
+
+\begin{document}
+
+%% ---------- Title and authors ----------
+\title{Exploring Income Differences in County Mobility Around Hurricane Landfall}
+\subtitle{County mobility responses to seven U.S. hurricanes, 2020--2021}
+
+\author{Ethan Lam}
+\email{ejl022@ucsd.edu}
+\affiliation{%
+  \institution{University of California San Diego}
+  \city{La Jolla}
+  \state{California}
+  \country{USA}
+}
+
+\author{Toby Zhang}
+\email{toz010@ucsd.edu} % TODO: Toby's email
+\affiliation{%
+  \institution{University of California San Diego}
+  \city{La Jolla}
+  \state{California}
+  \country{USA}
+}
+
+\renewcommand{\shortauthors}{Lam and Zhang}
+
+%% ---------- Abstract ----------
+
+%% ---------- Teaser ----------
+\begin{teaserfigure}
+  \centering
+  \includegraphics[width=0.62\textwidth]{income_sample_map.png}
+  \caption{The study sample: 264 counties, 7 hurricanes, 13 states and Puerto Rico (2020--2021). Counties with a FEMA hurricane disaster declaration and complete Meta mobility and ACS income data, across seven hurricanes from July 2020 to September 2021. Shading shows how many of the seven storms each county appears in; orange points mark NHC landfall locations. Boundaries: U.S. Census Bureau, 2020.}
+  \Description{Map of the eastern United States with sample counties shaded in blue, concentrated in Louisiana, Mississippi, Alabama, North Carolina and the Northeast, with landfall points for Laura, Delta, Zeta, Ida, Sally and Isaias.}
+  \label{fig:samplemap}
+  % Abstract placed in the full-width title block, in two balanced columns,
+  % so both columns start level and the introduction starts on page 2.
+  \vspace{1.8em}
+  \begin{minipage}{\textwidth}
+    \raggedright{\bfseries\Large ABSTRACT}\\[0.5em]
+    \setlength{\columnsep}{2pc}\setlength{\rightskip}{0pt}\setlength{\parindent}{0pt}
+    \begin{multicols}{2}
+    \noindent Staying safe in a hurricane costs money. Leaving early, stocking up and finding shelter all depend on having a car, savings and a job that allows time off. Studies of single storms have found that wealthier residents evacuate more often and earlier, but emergency planning happens at the county level, and it is not known whether this income gap holds across many counties and storms. We ask: among counties hit by the same hurricane in the same state, do higher-income counties show a larger mobility response around landfall? We combine daily county mobility from Meta with FEMA disaster declarations, Census income data and National Weather Service watch and warning times for 424 county-events (one county hit by one storm) across seven hurricanes in 2020--2021. Each county is compared with its own pre-storm baseline and with undeclared counties in the same state on the same day. On landfall day, the higher-income half of counties cut movement by 3.0 percentage points more than the lower-income half (95\% interval $-4.3$ to $-1.1$), and the gap widens to 3.6 points for the top versus bottom income thirds. There is no clear gap in the days before landfall, when most watches and warnings went out, and the gap closes within one to two days after. The result holds when any single storm is left out and with controls for population, damage and car access, though it is partly explained by damage. The findings suggest that lower-income counties may need support before a storm arrives, and that warnings alone may not close the gap.
+    \end{multicols}
+  \end{minipage}
+\end{teaserfigure}
+
+\maketitle
+
+%% =====================================================================
+\thispagestyle{standardpagestyle} % page 2 gets the normal running header (the title page uses the plain style)
+\section{Introduction and Motivation}
+\label{sec:intro}
+
+\subsection{Income and disaster response}
+
+When a hurricane approaches, the safest actions are rarely free. Evacuating requires a vehicle, fuel, a place to stay and the ability to miss work. Sheltering in place requires food, water and medicine bought in advance, and often a home sturdy enough to stay in. Even staying off the roads on the day of landfall is easier for workers who can stop working than for those whose jobs require them to show up. Each of these actions depends, directly or indirectly, on income. A large literature on disaster vulnerability makes the same point: poverty limits the resources households can use to prepare for, respond to and recover from hazards~\cite{fothergill2004,cutter2003}, and a systematic review of evacuation research lists income, vehicle access and housing among the factors that shape who leaves and who stays~\cite{thompson2017}.
+
+If higher-income places respond more strongly to the same storm, the same hazard is a larger threat to lower-income places. This matters for emergency management because the tools that planners control, such as evacuation orders, shelter openings, public transport for evacuation and pre-positioned supplies, are decided for whole counties or parishes. Knowing which counties respond less, and when, tells planners where extra help is most likely to be needed.
+
+\subsection{Prior work}
+
+Recent studies have used phone location data to measure evacuation directly, and they find income gaps. In Houston during Hurricane Harvey (2017), Deng et al.~\cite{deng2021} followed about 150,000 smartphone users and found that residents of wealthier neighborhoods made up a disproportionate share of the earliest evacuees, and that wealthier evacuees tended to leave earlier and stay away longer. They also found, as a separate result, that residents of predominantly minority neighborhoods were less likely to evacuate than residents of predominantly white neighborhoods. In Florida during Hurricane Irma (2017), Yabe and Ukkusuri~\cite{yabe2020} used location data from about 1.7 million phones and found that higher-income residents were more likely to evacuate to safer, less damaged destinations, even though Irma came with evacuation orders several days in advance. Outside hurricanes, wildfire studies have found that residents of lower socioeconomic status left later and stayed displaced longer~\cite{naushirvanov2025}, and that areas warned late or overnight evacuated less~\cite{jiang2026}.
+
+Mobility data have also shown strong income gradients in behavior outside disasters. During the first months of the COVID-19 pandemic, wealthier U.S. areas reduced their mobility far more than poorer areas after emergency declarations~\cite{weill2020}, and mobility networks explained part of the unequal spread of infection~\cite{chang2021}. Hatchett et al.~\cite{hatchett2021} argued that county-level mobility data such as Meta's Movement Range Maps can track human responses to extreme weather in near real time, showing rises in staying at home during the 2020 hurricanes in Louisiana and Puerto Rico, wildfire smoke and the 2021 Texas cold wave.
+
+\subsection{Gaps in prior work}
+
+Two gaps motivate this study. First, the hurricane studies above each examine a single storm in a single metropolitan area or state. It is hard to tell whether the income gap is a general pattern or a product of one storm's circumstances: its track, its warnings, the evacuation orders issued and the places it hit. Second, these studies follow individuals or small neighborhoods. That is the right unit for understanding household decisions, but it is not the unit at which most emergency decisions are made. Evacuation orders, shelter openings and transport assistance are county decisions, and a county-level answer speaks directly to them.
+
+A multi-storm, county-level comparison faces a specific difficulty: storms do not hit rich and poor counties equally. In our sample, the lowest-income counties are concentrated on the Gulf Coast, where several storms made landfall at hurricane strength, while many of the highest-income counties are in the Northeast, where the same storms arrived as weakening remnants. A naive comparison across all counties therefore mixes income with exposure. Our design addresses this by comparing only counties hit by the same storm in the same state. We call each such set of counties a \emph{storm $\times$ state group} (for example, Ida in Louisiana). Exposure can still vary within a state. Comparing counties within a group holds the storm's overall intensity fixed, but not the strength each county experienced, which falls with distance from the storm's path, so we also check distance from the path and FEMA-recorded damage (\secref{sec:robust_method}).
+
+\subsection{Research question and hypotheses}
+
+We ask:
+
+\begin{quote}
+Among counties hit by the same hurricane in the same state (2020--2021), do higher-income counties show a larger mobility response around landfall than lower-income counties, relative to their pre-storm baseline?
+\end{quote}
+
+\noindent We break this into three sub-questions:
+\begin{enumerate}
+  \item \textbf{Size.} Is the drop in movement, and the rise in staying put, larger in higher-income counties?
+  \item \textbf{Timing.} Does an income gap appear before landfall, while watches and warnings go out; at landfall; or in the days after?
+  \item \textbf{Explanation.} Does the gap survive controls for population, storm damage and vehicle access, and can it be explained by distance from the storm's path or by the timing of the storm's arrival?
+\end{enumerate}
+
+Our hypothesis was that higher-income counties would show a larger response, and that the gap might open early, during the warning period, because higher-income residents have more ability to leave or prepare in advance. As we show, the first part is supported and the second is not.
+
+\begin{table*}[t]
+  \caption{Data sources.}
+  \label{tab:data}
+  \small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Source} & \textbf{Coverage} & \textbf{What we use it for} \\
+    \midrule
+    \textbf{Meta Movement Range Maps}~\cite{meta_mrm} & 2,694 counties, daily, Mar 2020 -- May 2022 & The two outcomes. \emph{Movement}: change in the number of 600\,m tiles Facebook users visited, vs.\ February 2020. \emph{Staying put}: share of users who stayed in one tile all day. \\
+    \addlinespace[4pt]
+    \textbf{FEMA disaster declarations}~\cite{fema_declarations} & All declarations, 2020--2022 & Which counties each hurricane hit (Major Disaster declarations). \emph{Damaged} = approved for household aid. Counties with no declaration within 14 days are the comparison pool. \\
+    \addlinespace[4pt]
+    \textbf{American Community Survey}, 2016--2020~\cite{acs2020} & All counties & Median household income (main variable); poverty rate, share without a vehicle and population (controls). \\
+    \addlinespace[4pt]
+    \textbf{NHC Tropical Cyclone Reports}~\cite{nhc_tcr} & The seven storms & Landfall or passage date in each state (day 0). \\
+    \addlinespace[4pt]
+    \textbf{NWS alerts} (via FEMA IPAWS)~\cite{fema_ipaws} & Hurricane, tropical storm and storm surge alerts, 2020--2021 & First watch and warning for each county-event (the warning period). \\
+    \addlinespace[4pt]
+    \textbf{NHC HURDAT2 storm tracks}~\cite{landsea2013} and \textbf{Census population centers}~\cite{census_popcenters} & The seven storms; all counties & Distance to the storm's path and the day it passed closest to each county (robustness checks only). \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Contributions}
+
+We find a modest but consistent income gap that appears only on landfall day. Within storm $\times$ state groups, the higher-income half of counties cut movement by 3.0 percentage points (pp) more than the lower-income half on landfall day, and its share of residents staying put rose 1.6\pp{} more. The gap grows with a wider income contrast (3.6\pp{} for the top versus bottom third) and appears in 10 of the 14 storm--state groups with at least ten counties. It is not detectable while watches and warnings are issued, and it disappears within a day or two. It holds under several robustness checks but shrinks within damage groups.
+
+Our contributions are: (i) a multi-storm, county-level estimate of the income gap in hurricane mobility response, using a design that compares counties exposed to the same storm in the same state; (ii) an event-study timing analysis anchored to real National Weather Service (NWS) watch and warning issue times, which shows that the gap is a landfall-day effect rather than a warning-period effect; and (iii) a documented set of checks on the main threats to this design, including the choice of landfall date (with generative-AI-drafted dates verified against official reports), the time window, damage, distance from the storm's path and a county-level alternative to the landfall date.
+
+%% =====================================================================
+\section{Methods}
+\label{sec:methods}
+
+\begin{table*}[t]
+  \caption{The seven storms in the sample. Income groups use national tercile cut points for Meta-covered counties (\$48,109 and \$58,332). Medians are over usable county-events.}
+  \label{tab:storms}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}llp{4.0cm}rrrrrrr@{}}
+    \toprule
+    Storm & Day 0 (local) & States & County-events & Damaged & Low & Middle & High & Median income & Median pop. \\
+    \midrule
+    Isaias & Jul 30 -- Aug 4, 2020 & CT, DE, MD, NC, NJ, NY, PR & 49 & 4 & 10 & 8 & 31 & \$67,365 & 150,947 \\
+    Laura & Aug 27, 2020 & LA, TX & 58 & 18 & 30 & 19 & 9 & \$47,943 & 44,690 \\
+    Sally & Sep 16, 2020 & AL, FL & 27 & 8 & 15 & 8 & 4 & \$42,611 & 33,274 \\
+    Delta & Oct 9, 2020 & LA & 55 & 11 & 29 & 19 & 7 & \$47,873 & 40,465 \\
+    Zeta & Oct 28--29, 2020 & AL, GA, LA, MS & 76 & 16 & 29 & 31 & 16 & \$50,356 & 37,786 \\
+    Fred & Aug 17--19, 2021 & NC, NY & 16 & 3 & 4 & 8 & 4 & \$55,170 & 48,024 \\
+    Ida & Aug 29 -- Sep 1, 2021 & CT, DE, LA, MS, NJ, NY, PA & 143 & 54 & 58 & 30 & 55 & \$51,538 & 82,786 \\
+    \midrule
+    All & Jul 2020 -- Sep 2021 & 13 states and PR & 424 & 114 & 175 & 123 & 126 & & \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Data sources}
+
+\tabref{tab:data} lists the data. Apart from Meta's mobility data, every source comes from a U.S. government agency:
+\begin{itemize}
+  \item The \textbf{Federal Emergency Management Agency (FEMA)} coordinates the federal response to disasters, including disaster declarations and aid to households.
+  \item The \textbf{National Weather Service (NWS)}, part of the National Oceanic and Atmospheric Administration (NOAA), issues weather forecasts and alerts, including hurricane watches and warnings. Its alerts are archived in FEMA's Integrated Public Alert and Warning System (IPAWS).
+  \item The \textbf{National Hurricane Center (NHC)}, part of the NWS, forecasts Atlantic hurricanes and keeps the official record of each storm.
+  \item The \textbf{U.S. Census Bureau} runs the \textbf{American Community Survey (ACS)}, an ongoing household survey.
+\end{itemize}
+All sources join on five-digit county FIPS (Federal Information Processing Standards) codes.
+
+
+Meta's Movement Range Maps are built from Facebook users who have location history turned on. For each county and day, Meta reports the relative change in the number of Bing tiles (about 600\,m by 600\,m) that users visited, compared with the same day of the week in February 2020, and the share of users who stayed within a single tile all day~\cite{meta_mrm}. We call these \emph{movement} and \emph{staying put}. A hurricane that keeps people at home or drives them out of the county should lower movement and, for those who remain, raise staying put. The data end in May 2022, which limits the study to storms in 2020 and 2021.
+
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{income_outcome_example_combined.png}
+  \caption{How the outcome is built. Hurricane Ida: 16 damaged Louisiana parishes versus comparison counties. The blue line is the parishes' average movement relative to February 2020; the gray line is the average for comparison counties (same state, same day, no recent disaster declaration). The response is the gap between the two lines minus that gap's average over the baseline days ($-7$ to $-5$); the landfall response is its average over the hit days (0 and $+1$). Bars at the top mark the baseline, before (``pre''), landfall (``hit'') and after (``post'') windows.}
+  \Description{Line chart. Comparison counties stay near zero. Damaged parishes spike the day before landfall and then drop sharply on landfall day.}
+  \label{fig:example}
+\end{figure*}
+
+\subsection{Events and sample}
+
+We take every FEMA \emph{Major Disaster declaration} (issued when the President approves a governor's request for federal help) for a hurricane or tropical storm whose incident began inside the mobility window. This yields seven storms: Isaias, Laura, Sally, Delta and Zeta in 2020, and Fred and Ida in 2021. The unit of analysis is a \emph{county-event}: one county hit by one storm. Counties hit by more than one storm appear once per storm. A \emph{group} is a storm $\times$ state pair, for example Ida in Louisiana (Ida--LA).
+
+The declarations list 517 county-events. A county-event is usable if it has mobility data on every day from $-7$ to $+7$ relative to landfall and has ACS income. This leaves \textbf{424 county-events} from \textbf{264 unique counties} in 13 states and Puerto Rico, forming \textbf{25 storm--state groups} (\tabref{tab:storms}, \figref{fig:samplemap}). Of these, 114 county-events (27\%) were approved for household aid through FEMA's Individuals and Households Program, which pays households directly for disaster damage, and are classed as damaged.
+
+
+
+The county-events that were dropped are not a random sample. Of the 93 that were not usable, 17 had no mobility data at all and the rest had gaps in the event window. Dropped county-events are much smaller than usable ones (median population 10,700 versus 53,200), and they are disproportionately low-income: 70\% of low-income declared county-events are usable, compared with 91\% of middle-income and 95\% of high-income ones. We return to this in \secref{sec:limitations}.
+
+Because we compare counties within a group, what matters is how much income varies inside each group. Much of the income range in the sample comes from differences between regions: Gulf Coast counties tend to be poorer and Northeast counties richer. Our design does not use these differences, since it only compares counties hit by the same storm in the same state. Even so, plenty of variation remains inside groups. It makes up 42\% of the total variation in log income, and a typical county's income is about 24\% above or below its group average. Ida and Laura supply over half of this within-group variation (37\% and 17\%). To make sure the result is not driven by one storm, \secref{sec:robust} repeats the main estimate seven times, leaving out one storm each time. The income spread within each group is shown in Appendix \figref{fig:bygroup}.
+
+
+\subsection{Landfall dates (day 0)}
+\label{sec:day0}
+
+Storms reach different states on different days. Ida, for example, made landfall in Louisiana on August 29, 2021, entered Mississippi on August 30 and crossed the Northeast as a remnant system on September 1. We therefore set day 0 separately for each storm and state, using the rule:
+
+\begin{quote}
+Day 0 is the local calendar date on which the storm's center made landfall in, or passed through, the state, according to the NHC Tropical Cyclone Report.
+\end{quote}
+
+\emph{Tropical Cyclone Reports} are the NHC's accounts of each storm, published after the season, with the times and places of landfall. NHC times are given in UTC and were converted to local time. The 13 distinct storm--state dates (25 groups share them) were first drafted with a generative AI tool and then checked one by one against the storm-history sections and best-track tables of the NHC reports~\cite{nhc_tcr}. Ten of the 13 dates matched the rule; three were a day off and were corrected (Appendix \tabref{tab:dates}, corrected dates in bold). Only the dates came from the AI tool. The AI tool did not choose which storms or counties to include. Those come from FEMA declarations, so the tool could not have left a storm out. As an independent check, \secref{sec:robust} repeats the main estimate using FEMA's own incident dates and no hand-entered dates at all. One date per state is a simplification, since a storm can reach a state's counties hours or a day apart. The two-day landfall window (days 0 and $+1$, \secref{sec:outcome}) absorbs part of this, and \secref{sec:trackday0} tests a county-specific date based on when the storm center passed closest to each county.
+
+\subsection{Outcome measure}
+\label{sec:outcome}
+
+Mobility in 2020--2021 moved with COVID-19 waves, school calendars, holidays and weather, and those patterns differed by income~\cite{weill2020}. We never analyze raw mobility levels. Instead, each county is compared with \emph{clean comparison counties} in the same state on the same day: counties that were not covered by any FEMA disaster declaration (other than for COVID-19) at any point from 14 days before to 14 days after that date. If fewer than five clean counties exist in the state on a given day, the national clean average is used.
+
+Let $m_{c,t}$ be the mobility measure for county $c$ on day $t$, where $t$ counts days from the county's day 0, and let $\bar m^{\text{clean}}_{s(c),t}$ be the mean over clean counties in the same state on the same calendar day. The outcome is
+\begin{equation}
+  y_{c,t} = \underbrace{\left(m_{c,t} - \bar m^{\text{clean}}_{s(c),t}\right)}_{D_{c,t}} \; - \; \frac{1}{3}\sum_{k=-7}^{-5} D_{c,k},
+  \label{eq:outcome}
+\end{equation}
+in percentage points. The first difference, $D_{c,t}$, is the county's gap from the clean counties in its state on day $t$. It removes anything that affects all counties in the state on that day, such as a holiday, a COVID-19 rule or statewide weather.
+
+The second difference subtracts $\frac{1}{3}\sum_{k=-7}^{-5} D_{c,k}$, the county's average gap over days $-7$ to $-5$, which we call its baseline gap. Counties rarely match their clean counties even on an ordinary day, and if richer counties already moved less than their neighbors before the storm, comparing raw gaps would credit that existing difference to the storm. Subtracting the baseline gap means $y_{c,t}$ measures only the change from the county's usual gap. For example, a county that normally moves 5 points less than its clean counties and moves 20 points less on landfall day has $y_{c,0} = -15$. Days $-7$ to $-5$ come before almost all watches and warnings (\secref{sec:warnings_method}), so the storm has not yet affected them.
+
+We summarize $y_{c,t}$ over three periods: \emph{before} (days $-3$ to $-1$), \emph{landfall} (days 0 and $+1$) and \emph{after} (days $+2$ to $+7$). The landfall response of a county-event, $Y_c$, is the mean of $y_{c,0}$ and $y_{c,1}$. The two-day landfall window captures storms that arrive late in the day and covers the uncertainty about whether Meta's days are in local time or UTC. \figref{fig:example} illustrates the outcome for damaged Louisiana parishes during Ida: their movement rose about 42\pp{} above the comparison counties on the day before landfall, as residents prepared, and then fell 45\pp{} below on landfall day.
+
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{income_alert_timing.png}
+  \caption{When the 424 sample county-events got their first watch or warning (cumulative share; solid: watch or warning, dashed: warning). Watches and warnings are NWS hurricane, tropical storm or storm surge alerts. Shading marks the median day of the first watch ($-2$) and first warning ($-1$). By landfall, 305 of 424 (72\%) were alerted; the other 119 (Fred and Ida remnants) received only flash flood alerts. Source: NWS alerts via FEMA IPAWS.}
+  \Description{Cumulative line chart rising from zero around day minus 3 to about 72 percent by landfall.}
+  \label{fig:alerts}
+\end{figure*}
+
+\subsection{Income comparisons}
+
+All income comparisons are made within storm--state groups, so that every comparison is between counties hit by the same storm in the same state on the same day 0. We use three complementary measures.
+
+\paragraph{Halves.} Each group is split at its own median income into a higher-income and a lower-income half. For each group $g$ and day $t$, we take the difference in mean outcomes between the halves, $\Delta_{g,t} = \bar y^{\text{high}}_{g,t} - \bar y^{\text{low}}_{g,t}$, and average across groups weighted by group size $n_g$:
+\begin{equation}
+  G_t = \frac{\sum_g n_g \, \Delta_{g,t}}{\sum_g n_g}.
+  \label{eq:gap}
+\end{equation}
+A negative $G_t$ for movement means the higher-income half reduced movement more.
+
+\paragraph{Thirds.} We also rank counties by income within each group and split them into thirds, comparing the top third with the bottom third. If income really drives the gap, rather than it being a quirk of where the median split falls, then counties further apart in income should show a larger gap, so the top-versus-bottom-third gap should be bigger than the halves gap. Quartiles were not used because many groups have only 5--15 counties. Groups with fewer than three counties cannot be split; 421 of 424 county-events are included.
+
+\paragraph{Income slope.} The halves and thirds only record whether a county is above or below a cutoff, so a county just above its group's median income counts the same as the richest county in the group. The income slope uses each county's exact income instead, and asks: among counties hit by the same storm in the same state, how much bigger is the landfall drop for each step up in income? To answer this, we describe every county-event by two numbers, both compared with the average of its own storm--state group. The first is how much more or less it dropped at landfall than that average. The second is how much higher or lower its income is than that average. For example, a county in Ida--LA that dropped 4 points more than the Ida--LA average and has above-average income for Ida--LA would sit to the right of zero on income and below zero on the drop. We then fit one straight line through all 424 county-events:
+\begin{equation}
+  Y_c - \bar Y_{g(c)} = \beta \left( \log I_c - \overline{\log I}_{g(c)} \right) + \varepsilon_c.
+  \label{eq:slope}
+\end{equation}
+Here $Y_c$ is the county's landfall response, $I_c$ its median household income, a bar with $g(c)$ the average over its group (equivalent to group fixed effects), and $\varepsilon_c$ everything income does not explain. We use log income so that equal percentage differences count equally, for example \$40{,}000 to \$50{,}000 and \$80{,}000 to \$100{,}000. Because $\ln 2 \approx 0.69$, $0.69\beta$ is the difference in landfall response when one county has twice the income of another in the same group. Controls are measured relative to the group average in the same way and added to \eqref{eq:slope}. For comparison, we also fit the line across all counties using the overall average, which shows what happens when storms and states are ignored.
+
+\subsection{Uncertainty}
+
+Counties hit by the same storm share weather, warnings and news coverage, so they are not independent observations. Treating 424 county-events as independent would make intervals far too narrow. We therefore resample at the level of the storm: we draw seven storms with replacement, recompute the estimate, repeat 2,000 times and report the 2.5th and 97.5th percentiles as a 95\% interval. A storm drawn twice is treated as two separate sets of groups. Resampling does not simulate new storms; it reuses the seven real ones. Each draw asks what the estimate would have been if a slightly different set of storms had happened, so a wide interval means the result depends heavily on which storms are in the sample. With only seven clusters, these intervals are approximate and may be too narrow~\cite{cameron2008}; we read them as a guide to how much the result depends on which storms are in the sample.
+
+\subsection{Watches and warnings}
+\label{sec:warnings_method}
+
+To test whether an income gap opens during the warning period, we use the real issue times of NWS alerts archived in IPAWS~\cite{fema_ipaws}. A \emph{watch} means hurricane or tropical storm conditions are possible and a \emph{warning} means they are expected. NHC guidance is to issue a watch about 48 hours, and a warning about 36 hours, before tropical-storm-force winds are expected. For each county-event we find the first hurricane, tropical storm or storm surge watch and warning sent between day $-3$ and day $+1$. Alerts do not name the storm, so earlier alerts are excluded (in Louisiana, alerts before Laura were for Hurricane Marco).
+
+Of the 424 county-events, 305 received a watch or warning in this window: 74\% of the higher-income half and 69\% of the lower-income half. The remaining 119, mainly counties hit by the remnants of Fred and Ida in the Northeast, received only flash flood alerts. The median first watch came on day $-2$ and the median first warning on day $-1$; 97\% of first alerts arrived on days $-3$ to $-1$ (\figref{fig:alerts}). We use these days as the warning period in the timing analysis. The warning period is the same for all counties, but as a check we also use each county's own alert window, from its first NWS alert through day $-1$ (\secref{sec:robust_method}).
+
+
+\subsection{Robustness and sensitivity checks}
+\label{sec:robust_method}
+
+We repeat the income slope for landfall movement under the following changes:
+\begin{itemize}
+  \item \textbf{Controls:} log population; damage; and the share of households without a vehicle.
+  \item \textbf{Subsets:} damaged and undamaged counties separately; Gulf and Southeast states only; counties with more than 20,000 people.
+  \item \textbf{Leave one storm out:} seven re-estimates, each without one storm.
+  \item \textbf{FEMA dates:} day 0 set to FEMA's incident start date instead of the NHC date, with each county's landfall response taken as its largest two-day drop over days $-1$ to $+8$. This uses no hand-entered dates.
+  \item \textbf{Placebo:} the same estimate two weeks before each storm, when no gap is expected.
+  \item \textbf{Windows:} landfall day only, the day after only, days 0 to $+2$ and days $-1$ to $+1$; before landfall, the watch and warning days ($-3$ to $-1$), the two days before landfall, and each county's own alert window from its first NWS alert through day $-1$; and two alternative baselines ($-7$ to $-4$ and $-6$ to $-4$).
+  \item \textbf{Other measures:} poverty rate, vehicle access, population and damage in place of income.
+\end{itemize}
+
+Two further checks use the storm's actual path. FEMA declarations include counties far from where the storm went, so higher-income counties might drop more simply because they were closer to it. To check whether this exposure explains the income gap, we take each storm's NHC \emph{best track} (HURDAT2)~\cite{landsea2013}, the official record of the storm center's position every six hours, and compute the distance from each county's 2020 population center~\cite{census_popcenters} to the closest point of the track. We test whether income and distance are related within groups, add distance as a control, and compare the income gap within and beyond 150\,km of the path, within storm $\times$ state group and distance band.
+
+The same track data also let us test a county-level day 0. Our main analysis gives every county in a state the same landfall date, but storms reach counties at different times. The track gives the local date on which the storm center passed closest to each county, and we tested this \emph{closest-pass date} as an alternative, county-specific day 0 (\secref{sec:trackday0}).
+
+\subsection{Use of generative AI}
+
+A generative AI tool drafted the first list of landfall dates, which we verified against NHC reports (\secref{sec:day0}). % TODO: name the tool and version, the date used, and paste the exact prompt (or a labeled reconstruction) here and in docs/landfall_dates_nhc.md.
+The tool and prompt are in the repository. We also used Claude (Anthropic) to help draft and edit this report; the analysis and conclusions are our own. % TODO: if AI tools also helped write analysis code, say so here.
+
+%% =====================================================================
+\clearpage
+\section{Results}
+\label{sec:results}
+
+\subsection{How counties responded to the storms}
+
+Before asking whether the response differs by income, we check that there is a measurable response that we can explain. Every storm reduced movement at landfall relative to comparison counties (\tabref{tab:bystorm}, \figref{fig:landfallbystorm}). The drop was largest for Hurricane Sally ($-23.6$\pp) and Delta ($-22.0$\pp), followed by Ida ($-14.2$\pp) and Laura ($-12.6$\pp), and smallest for Isaias, Zeta and Fred ($-1.4$ to $-6.1$\pp). For comparison, a county's day-to-day noise during the baseline period is around 2 to 5\pp. In every storm, staying put rose at landfall by up to 8.8\pp{} (Sally). In most storms, movement slightly rose in the days before landfall, consistent with preparation, and returned to near zero within a week. The day-by-day response of each group is shown in Appendix \figref{fig:heatmap}.
+
+\begin{table}[t]
+  \caption{Mean response by storm (pp relative to comparison counties). Noise is the median standard deviation of a county's daily outcome over days $-7$ to $-4$.}
+  \label{tab:bystorm}
+  \small
+  \begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    & & \multicolumn{3}{c}{Movement} & Stay put & \\
+    \cmidrule(lr){3-5}\cmidrule(lr){6-6}
+    Storm & $n$ & Before & Landfall & After & Landfall & Noise \\
+    \midrule
+    Isaias & 49 & 1.3 & $-6.1$ & 0.3 & 1.6 & 2.2 \\
+    Laura & 58 & 2.1 & $-12.6$ & 8.1 & 4.5 & 4.5 \\
+    Sally & 27 & $-9.0$ & $-23.6$ & $-2.5$ & 8.8 & 5.4 \\
+    Delta & 55 & 8.3 & $-22.0$ & 4.1 & 6.4 & 4.5 \\
+    Zeta & 76 & 0.3 & $-4.4$ & 0.6 & 0.5 & 3.3 \\
+    Fred & 16 & $-0.2$ & $-1.4$ & 0.8 & 1.0 & 4.6 \\
+    Ida & 143 & 1.4 & $-14.2$ & 2.2 & 4.9 & 4.3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{income_landfall_by_storm.png}
+  \caption{Landfall response of each county, by storm (county-events in brackets). Movement on days 0 to $+1$ relative to comparison counties, in pp; storms are ordered from the largest median drop to the smallest. Each dot is a county-event; orange marks damaged counties (FEMA household aid approved) and blue undamaged ones; the dark bar and the number on the right give the storm median.}
+  \Description{Strip plot of county landfall responses by storm. Sally and Delta have the largest drops; Fred and Zeta the smallest.}
+  \label{fig:landfallbystorm}
+\end{figure}
+
+\subsection{Comparing counties hit by the same storm}
+
+Across all 424 county-events when ignoring which storm and state each belongs to, higher-income counties appear to respond less. The income slope for landfall movement is $+9.2$ \ci{$-1.4$}{$+15.3$}. This pattern was also seen in an earlier draft of this project and it reflects geography rather than income. The poorest counties in the sample are concentrated in Louisiana, Mississippi and Alabama, where Laura, Delta, Sally, Zeta and Ida hit, while many of the richest are in New Jersey, New York and Connecticut, where Isaias, Fred and Ida arrived as weaker systems. Once counties are compared only with others hit by the same storm in the same state, the sign reverses (\tabref{tab:slopes}). All results below use within-group comparisons.
+
+\subsection{Income gap at landfall}
+
+Within the same storm and state, higher-income counties cut movement more on landfall day. \figref{fig:gap} shows the day-by-day gap between the higher and lower-income halves, averaged across groups as in \eqref{eq:gap}. The gap is close to zero through the baseline and warning days but it drops sharply on landfall day and returns to near zero by day $+1$ or $+2$. On landfall day, the higher-income half cut movement by \textbf{3.0\pp{} more} than the lower-income half \ci{$-4.3$}{$-1.1$}, and its share of residents staying put rose \textbf{1.6\pp{} more} \ci{0.7}{2.3}. The two measures move together: the higher-income half both moved less and stayed put more. To give a sense of scale, if lower-income counties in a group moved 10 points less than normal on landfall day, higher-income counties would move about 13 points less.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{income_gap_alert_span.png}
+  \caption{No income gap while watches and warnings go out; it is clearest on landfall day. The gap by day is the higher-income half minus the lower-income half, within storm $\times$ state groups, weighted by group size. Left: movement; right: staying put. Bands are 95\% intervals from resampling whole storms. Orange shading marks days $-3$ to $-1$, when 97\% of alerted sample county-events got their first NWS hurricane, tropical storm or storm surge watch or warning; gray shading marks the baseline days. Source for alerts: NWS via FEMA IPAWS.}
+  \Description{Two line charts. Both gaps hover near zero before landfall and through the warning period, then movement drops to minus 3 and staying put rises to plus 1.6 on landfall day, returning to near zero afterwards.}
+  \label{fig:gap}
+\end{figure*}
+
+The gap is not driven by a few groups. Among the 14 groups with at least ten counties, the higher-income half had the larger landfall drop in 10 (\figref{fig:dumbbell}). The largest gaps are in the Gulf groups where storms struck at full strength, such as Laura in Louisiana.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{income_dumbbell.png}
+  \caption{The higher-income half dropped more in 10 of 14 groups. Landfall movement (days 0 to $+1$, relative to comparison counties) of the lower-income half (light) and higher-income half (dark) in each storm--state group with at least ten counties (county count in brackets). A dark dot to the left of the light dot means the higher-income half dropped more. The number on the right is the gap in pp.}
+  \Description{Dumbbell chart for 14 groups; in most rows the dark dot is to the left of the light dot.}
+  \label{fig:dumbbell}
+\end{figure}
+
+\subsection{Timing relative to watches and warnings}
+\label{sec:timing}
+
+The timing result is the clearest departure from our hypothesis. If higher-income counties responded to warnings by leaving or preparing earlier, the gap would open during days $-3$ to $-1$. It does not (\figref{fig:gap}, \tabref{tab:gaps}). On the median watch day ($-2$), the movement gap is $+0.2$\pp{} \ci{$-1.5$}{$+1.4$}; on the median warning day ($-1$) it is $-0.1$\pp{} \ci{$-3.1$}{$+2.9$}. The staying-put gap rises slightly on day $-1$ ($+0.9$\pp, $-0.1$ to $+2.0$), but its interval includes zero and movement does not fall with it, so we cannot interpret it as early sheltering. Restricting the sample to the 305 county-events that received a watch or warning gives the same pattern: a movement gap of $-0.1$ and $-1.3$\pp{} on days $-2$ and $-1$, and $-2.7$\pp{} \ci{$-4.5$}{$-0.7$} on landfall day.
+
+The gap also does not persist. By day $+1$ it is $-0.5$\pp{} \ci{$-1.7$}{$+0.7$}, and over the after period (days $+2$ to $+7$) the income slope is $+0.3$ \ci{$-1.7$}{$+3.3$}. In short, higher- and lower-income counties behaved similarly while warnings were issued and while recovering. They differed on the day the storm hit.
+
+\begin{table}[t]
+  \caption{Income gap by day (pp, within storm $\times$ state, 95\% intervals from resampling storms). Halves: higher minus lower half. Thirds: top minus bottom third.}
+  \label{tab:gaps}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    & & Day $-2$ & Day $-1$ & Day 0 & Day $+1$ \\
+    \midrule
+    \multirow{4}{*}{Movement} & Halves & $+0.2$ & $-0.1$ & $\mathbf{-3.0}$ & $-0.5$ \\
+     & & \scriptsize($-1.5$, $+1.4$) & \scriptsize($-3.1$, $+2.9$) & \scriptsize($-4.3$, $-1.1$) & \scriptsize($-1.7$, $+0.7$) \\
+     & Thirds & $+0.5$ & $+0.8$ & $\mathbf{-3.6}$ & $-0.9$ \\
+     & & \scriptsize($-2.5$, $+2.3$) & \scriptsize($-5.1$, $+4.6$) & \scriptsize($-5.0$, $-1.5$) & \scriptsize($-3.2$, $+1.4$) \\
+    \midrule
+    \multirow{4}{*}{Stay put} & Halves & $+0.2$ & $+0.9$ & $\mathbf{+1.6}$ & $+0.2$ \\
+     & & \scriptsize($-0.3$, $+0.8$) & \scriptsize($-0.1$, $+2.0$) & \scriptsize($+0.7$, $+2.3$) & \scriptsize($-0.3$, $+0.6$) \\
+     & Thirds & $+0.3$ & $+1.3$ & $\mathbf{+2.0}$ & $+0.3$ \\
+     & & \scriptsize($-0.3$, $+1.3$) & \scriptsize($-0.0$, $+2.9$) & \scriptsize($+0.8$, $+2.9$) & \scriptsize($-0.6$, $+0.9$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Income thirds}
+
+If income drives the gap, comparing counties further apart in income should give a larger gap. The top and bottom thirds of each group differ more in income (median \$59,200 versus \$39,200) than the two halves (\$55,800 versus \$42,200). Their landfall-day gap is correspondingly larger: \textbf{$-3.6$\pp} in movement \ci{$-5.0$}{$-1.5$} and \textbf{$+2.0$\pp} in staying put \ci{0.8}{2.9}, compared with $-3.0$ and $+1.6$ for halves (\figref{fig:thirds}, \tabref{tab:gaps}). As with halves, the gap is close to zero before landfall and after day $+1$, and the top third dropped more than the bottom third in 10 of the 14 large groups. The middle third generally falls between the other two or overlaps them; the thirds are close together in income, so the extra split adds the ordering more than new information.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{income_gap_pooled_terciles.png}
+  \caption{Income thirds within storm $\times$ state groups. Top: average outcome for each third. Bottom: top third minus bottom third (solid, with 95\% band from resampling storms) and, for comparison, higher half minus lower half (dashed). Left: movement; right: staying put.}
+  \Description{Four panels. Top panels show the three thirds tracking each other closely except at landfall. Bottom panels show the top-minus-bottom gap reaching minus 3.6 for movement and plus 2.0 for staying put on landfall day, slightly beyond the half-split gap.}
+  \label{fig:thirds}
+\end{figure*}
+
+\subsection{The income slope}
+
+The slope uses every county's income rather than a split. Within storm $\times$ state groups, the slope of landfall movement (days 0 to $+1$) on log income is \textbf{$-5.6$} \ci{$-8.7$}{$-2.0$}: a county with twice the income of another in the same group dropped about \textbf{3.9\pp{} more}. The staying-put slope is $+2.4$ \ci{0.7}{3.5}. Before and after landfall, the slopes are indistinguishable from zero (\tabref{tab:slopes}).
+
+\begin{table}[t]
+  \caption{Income slope (pp per log unit of income), with 95\% intervals from resampling storms. $n = 424$ county-events, 7 storms.}
+  \label{tab:slopes}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Outcome & Within storm $\times$ state & Across all counties \\
+    \midrule
+    Movement, before ($-3$ to $-1$) & $-0.9$ \scriptsize($-12.7$, $+4.3$) & $-0.3$ \scriptsize($-6.5$, $+4.8$) \\
+    Movement, landfall (0 to $+1$) & $\mathbf{-5.6}$ \scriptsize($-8.7$, $-2.0$) & $+9.2$ \scriptsize($-1.4$, $+15.3$) \\
+    Movement, after ($+2$ to $+7$) & $+0.3$ \scriptsize($-1.7$, $+3.3$) & $-1.2$ \scriptsize($-3.6$, $+1.8$) \\
+    Stay put, landfall (0 to $+1$) & $\mathbf{+2.4}$ \scriptsize($+0.7$, $+3.5$) & $-2.8$ \scriptsize($-5.2$, $+0.1$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\figref{fig:binned} shows the relationship itself. The scatter is wide, since many factors besides income shape a county's response, but the binned averages fall steadily from the poorest counties in each group to the richest. The relationship is modest: income explains a small share of the variation in county responses (within-group correlation $-0.15$), even though its average effect is consistent.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{income_binned.png}
+  \caption{Within a storm and state, richer counties drop somewhat more at landfall. Each gray dot is a county-event, measured relative to its storm--state group average. Blue points are averages over eight equal-sized income bins ($\pm$2 standard errors, treating counties as independent, so these bars are too narrow). The line is the within-group slope ($-5.6$\pp{} per log unit; $-3.9$\pp{} for a doubling of income). Four counties outside $\pm$25\pp{} are drawn at the edge.}
+  \Description{Scatter plot with binned means that decline gently from left to right along a fitted line.}
+  \label{fig:binned}
+\end{figure}
+
+\subsection{Variation across storms}
+
+Estimated separately, each storm has few counties and wide intervals (\figref{fig:bystormslope}). The slope is negative in six of seven storms and clearly below zero in two: Laura ($-12.2$, interval $-25.4$ to $-3.4$) and Ida ($-6.4$, $-12.5$ to $-0.2$). Delta ($-5.8$) points the same way with a wide interval; Sally, Zeta and Isaias are close to zero; and Fred, with only 16 county-events, is slightly positive with a very wide interval. The by-thirds averages tell the same story: the top-minus-bottom-third landfall gap is $-7.3$\pp{} in Laura and $-2.8$\pp{} in Ida, and within about $\pm$1\pp{} elsewhere. The pooled result therefore rests most heavily on Laura and Ida, the two storms with both strong impacts and substantial income variation. However, as shown next, no single storm drives it. Per-storm time series for halves and thirds are in Appendix Figures~\ref{fig:bystorm_move}--\ref{fig:bystorm_thirds}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{income_slope_by_storm.png}
+  \caption{Income slope by storm. Within-state income slope for landfall movement (pp per log unit of income; left of 0 means richer counties dropped more), pooled (top) and for each storm. The pooled interval comes from resampling storms; per-storm intervals from resampling that storm's counties (1,000 draws). Numbers in brackets are county-events; the estimate and interval are printed on the right, and intervals are cut off at the plot edge.}
+  \Description{Forest plot. The pooled estimate is minus 5.6. Laura and Ida have intervals entirely below zero; other storms have wide intervals crossing zero.}
+  \label{fig:bystormslope}
+\end{figure}
+
+\subsection{Robustness}
+\label{sec:robust}
+
+\figref{fig:robust} slope the landfall-movement slope under each check. The slope stays negative with its interval below zero in every check except the damage split. Adding controls for population, damage and vehicle access gives $-5.1$ to $-6.6$. Restricting to it to Gulf and Southeast states gives $-7.0$ and counties with more than 20,000 people gives $-4.8$. Leaving out each storm gives slopes between $-4.3$ (without Laura) and $-6.5$ (without Zeta), all with intervals below zero. Therefore, no single storm drives the pooled result. Using FEMA's incident dates and each county's largest two-day drop, we get $-8.0$ \ci{$-14.5$}{$-2.4$}. 
+The placebo which was run two weeks before each storm is $+1.4$ \ci{$-0.6$}{$+5.8$}. It should be close to zero, which is what we saw. However, it isn't exactly zero, which suggests that some minor income-related drift exists even without a storm.
+
+The one check that weakens the result is the damage split. Among damaged counties, the slope is $-1.4$ \ci{$-4.3$}{$+3.6$} and among the undamaged counties, it is $-2.9$ \ci{$-7.7$}{$+0.5$}. Both keep the negative sign, but both are smaller and their intervals include zero. We discuss this in \secref{sec:explain}.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{income_slope_robustness_table.png}
+  \caption{The income slope under each check. Within storm $\times$ state slope for landfall movement (pp per log unit of income), grouped by kind of check. Points are estimates and bars are 95\% intervals from resampling whole storms (2,000 draws for the main estimate, 1,000 for checks); the right-hand columns give the number of county-events and the estimate with its interval. The thin vertical line marks the main estimate; the gray row is the placebo, where 0 is expected.}
+  \Description{Forest plot with a column of sample sizes and estimates, covering controls, subsets, leave-one-storm-out, FEMA dates and placebo. All rows except the damage subsets and placebo lie below zero.}
+  \label{fig:robust}
+\end{figure*}
+
+\subsection{Window sensitivity}
+\label{sec:windows}
+
+The result does not depend on the choice of window, as long as the window includes landfall day. Our windows (baseline $-7$ to $-5$, landfall 0 to $+1$) were chosen by hand, so we recomputed the slope, the half gap and the third gap under alternative windows (\tabref{tab:windows}, \figref{fig:windows}). Three patterns stand out.
+
+First, the direction never changes. Every window that includes landfall day gives higher-income counties a larger drop in movement and a larger rise in staying put, and so do both alternative baselines ($-6.0$ and $-6.5$, both intervals below zero).
+
+Second, the size depends on how much of the window is landfall day. Landfall day alone gives the largest slope ($-9.1$), the main two-day window gives $-5.6$, and adding a third day gives $-3.7$. The day after alone ($-2.1$) and a window that adds the day before ($-4.1$) have intervals that include zero. Our main window is therefore a middle choice, not the most favorable one.
+
+Third, no window before landfall shows a gap. This holds for the watch and warning days, the two days before landfall, and each county's own alert window, from its first NWS watch or warning through the day before landfall (296 county-events). The movement slopes are $-0.9$, $-1.2$ and $-1.9$, with intervals spanning roughly $-13$ to $+6$. Staying put leans slightly positive before landfall ($+1.2$ to $+1.7$), but every interval includes zero.
+
+\begin{table*}[t]
+  \caption{Window sensitivity for movement. All estimates within storm $\times$ state, with 95\% intervals from resampling storms. The row `Each county's first alert to day \$-1\$'' uses only the 296 county-events first alerted before landfall.}
+  \label{tab:windows}
+  \small
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    & Window & $n$ & Income slope & Half gap (pp) & Third gap (pp) \\
+    \midrule
+    \multirow{5}{*}{Landfall} & Main: days 0 to $+1$ & 424 & $-5.6$ \ci{$-8.7$}{$-1.9$} & $-1.8$ \ci{$-2.9$}{$-0.4$} & $-2.2$ \ci{$-4.1$}{$-0.2$} \\
+    & Landfall day only (0) & 424 & $-9.1$ \ci{$-11.4$}{$-5.2$} & $-3.0$ \ci{$-4.4$}{$-1.2$} & $-3.6$ \ci{$-5.1$}{$-1.5$} \\
+    & Day after only ($+1$) & 424 & $-2.1$ \ci{$-6.3$}{$+2.1$} & $-0.5$ \ci{$-1.8$}{$+0.6$} & $-0.9$ \ci{$-3.3$}{$+1.4$} \\
+    & Days 0 to $+2$ & 424 & $-3.7$ \ci{$-6.5$}{$-0.5$} & $-1.1$ \ci{$-1.9$}{$-0.1$} & $-1.5$ \ci{$-3.2$}{$+0.1$} \\
+    & Days $-1$ to $+1$ & 424 & $-4.1$ \ci{$-11.4$}{$+0.1$} & $-1.2$ \ci{$-2.8$}{$+0.4$} & $-1.2$ \ci{$-4.0$}{$+1.1$} \\
+    \midrule
+    \multirow{3}{*}{Before landfall} & Watch/warning days ($-3$ to $-1$) & 424 & $-0.9$ \ci{$-12.7$}{$+4.3$} & $-0.1$ \ci{$-2.2$}{$+1.6$} & $+0.4$ \ci{$-3.6$}{$+2.7$} \\
+    & Two days before ($-2$ to $-1$) & 424 & $-1.2$ \ci{$-14.6$}{$+4.9$} & $+0.1$ \ci{$-2.1$}{$+1.5$} & $+0.6$ \ci{$-3.5$}{$+2.9$} \\
+    & Each county's first alert to day $-1$ & 296 & $-1.9$ \ci{$-13.2$}{$+6.5$} & $+0.2$ \ci{$-2.7$}{$+2.6$} & $+1.0$ \ci{$-4.0$}{$+3.9$} \\
+    \midrule
+    \multirow{2}{*}{Baseline} & Landfall 0 to $+1$, baseline $-7$ to $-4$ & 424 & $-6.0$ \ci{$-10.7$}{$-2.4$} & $-2.0$ \ci{$-3.7$}{$-0.5$} & $-2.4$ \ci{$-4.8$}{$-0.2$} \\
+    & Landfall 0 to $+1$, baseline $-6$ to $-4$ & 424 & $-6.5$ \ci{$-12.6$}{$-2.2$} & $-2.2$ \ci{$-4.3$}{$-0.5$} & $-2.4$ \ci{$-5.4$}{$+0.1$} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{income_window_sensitivity.png}
+  \caption{The gap in movement is a landfall-day effect: strongest on day 0, fading after, absent before landfall. Income slope (left), higher-minus-lower half gap (center) and top-minus-bottom third gap (right) under each window, all within storm $\times$ state. Bars are 95\% intervals from resampling whole storms. Gray rows are windows before landfall, where the estimate should be about 0 if there is no early gap. The thin vertical line marks the main window (days 0 to $+1$).}
+  \Description{Three forest plots. Landfall windows and baseline variations lie left of zero; all pre-landfall windows are centered near zero with wide intervals.}
+  \label{fig:windows}
+\end{figure*}
+
+\subsection{Alternative explanations}
+\label{sec:explain}
+
+\paragraph{Damage.} Damage is the variable that moves the result most. Higher-income county-events were damaged more often: 32\% of middle- and high-income county-events were approved for household aid, against 20\% of low-income ones. Damaged counties also dropped more at landfall (within-group slope on the damage indicator $-4.6$, interval $-9.7$ to $+3.7$). Adding damage as a control barely changes the income slope ($-5.6$ to $-5.1$), but splitting by damage shrinks it in both groups and widens the intervals to include zero (\figref{fig:robust}). The split halves the sample in each group, which by itself widens intervals, so we read this as damage explaining part of the gap rather than all of it. The damage measure is also crude: it records whether FEMA approved household aid, not how severe the damage was.
+
+\paragraph{Poverty.} Within groups, income and the poverty rate are almost the same variable (correlation $-0.85$). Using the poverty rate instead of income gives a slope of $+25.2$ \ci{$+11.8$}{$+44.7$} per unit of poverty rate: higher-poverty counties dropped less. We cannot say whether income or poverty is the operative variable.
+
+\paragraph{Vehicle access.} The share of households without a vehicle is only moderately related to income within groups ($-0.41$) and shows no clear relationship with the response on its own ($+2.4$, interval $-7.6$ to $+29.7$). Adding it as a control does not reduce the income slope ($-6.6$).
+
+\paragraph{Population.} Income and population are positively related within groups ($0.44$), and larger counties dropped slightly more. Controlling for log population leaves the income slope unchanged ($-5.6$), and restricting to counties over 20,000 people gives $-4.8$.
+
+\begin{table}[t]
+  \caption{Other measures. Left: within-group slope of landfall movement on each variable alone, with 95\% intervals from resampling storms. Right: within-group correlation with log income.}
+  \label{tab:other}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Variable & Slope (95\% interval) & Corr. with income \\
+    \midrule
+    Log income & $-5.6$ \ci{$-8.7$}{$-1.9$} & 1.00 \\
+    Poverty rate (0--1) & $+25.2$ \ci{$+11.8$}{$+44.7$} & $-0.85$ \\
+    No-vehicle rate (0--1) & $+2.4$ \ci{$-7.6$}{$+29.7$} & $-0.41$ \\
+    Log population & $-0.6$ \ci{$-1.4$}{$+0.2$} & $0.44$ \\
+    Damaged (0/1) & $-4.6$ \ci{$-9.7$}{$+3.7$} & $0.17$ \\
+    Log distance from path & --- & $0.04$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Distance from the storm's path.} If higher-income counties sat closer to the storm's path, they might drop more simply because they received more of the storm. They did not: within groups, the correlation between log income and log distance is $0.04$. Distance is related to damage (counties within 150\,km of the path were damaged in 33\% of cases, against 3\% beyond), but adding log distance to the main regression leaves the income slope essentially unchanged ($-5.9$ \ci{$-9.0$}{$-1.8$}).
+
+We also asked whether the income gap differs near and far from the path. Plain averages suggest that it does: within 150\,km the two halves dropped almost equally ($-12.9$ versus $-12.4$\pp), while beyond 150\,km the higher-income half dropped much more ($-14.0$ versus $-8.8$\pp). Compared like for like, within the same storm $\times$ state group \emph{and} distance band, most of that difference disappears: the half gap is $-0.9$\pp{} \ci{$-2.7$}{$+0.7$} within 150\,km and $-1.8$\pp{} \ci{$-4.6$}{$+1.6$} beyond, and both intervals include zero (\tabref{tab:nearfar}, Appendix Figures~\ref{fig:nearfar} and~\ref{fig:nearfarmap}). The plain-average pattern came mostly from mixing storms and states. We therefore find no reliable near-versus-far (or coastal-versus-inland) difference in the income gap.
+
+\begin{table}[t]
+  \caption{Landfall response by distance from the storm's path (days 0 to $+1$, pp). Gaps and slopes within storm $\times$ state group and distance band; 95\% intervals from resampling storms.}
+  \label{tab:nearfar}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    & Band & $n$ & Half gap & Income slope \\
+    \midrule
+    \multirow{2}{*}{Movement} & $\leq$150\,km & 333 & $-0.9$ \scriptsize($-2.7$, $+0.7$) & $-3.1$ \scriptsize($-8.1$, $+1.6$) \\
+    & $>$150\,km & 91 & $-1.8$ \scriptsize($-4.6$, $+1.6$) & $-9.6$ \scriptsize($-16.1$, $+0.1$) \\
+    \midrule
+    \multirow{2}{*}{Stay put} & $\leq$150\,km & 333 & $+0.7$ \scriptsize($+0.0$, $+1.3$) & $+1.7$ \scriptsize($-0.6$, $+3.2$) \\
+    & $>$150\,km & 91 & $+0.4$ \scriptsize($-0.2$, $+1.2$) & $+1.7$ \scriptsize($+0.6$, $+3.7$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{County-level landfall dates}
+\label{sec:trackday0}
+
+A county-level landfall date does not improve the timing. One state-level date cannot fit every county: the coast is hit before inland areas, and a storm that arrives late in the evening affects two calendar days. A natural refinement is a county-specific day 0: the local date on which the storm center passed closest to the county's population center. We computed this for all 517 declared county-events. It agrees with the state date for 343 (66\%); for 157 it is one day later, for 16 one day earlier, and for one (Franklin County, Florida, during Sally) three days earlier, an artifact of the track's position in the Gulf before landfall. The later dates are mostly counties the center reached after midnight, such as Isaias in North Carolina (landfall at 11:10\,pm), northern Louisiana parishes during Delta, and Ida in Louisiana and Mississippi, where the storm slowed after landfall.
+
+Only the county-events whose date moved can tell the two dates apart, so we asked when those counties actually dropped, using the 118 of them with usable data (\figref{fig:trackday0}). If the closest-pass date were more accurate, their drop would come on state day $+1$. Instead, it was already under way on state day 0 ($-11.6$\pp) and continued on day $+1$ ($-11.4$\pp). The storm's rain and wind reach a county hours before its center's closest pass, so the closest-pass date is often a day late. Using it would push part of these counties' drop out of the landfall window.
+
+This matters for the income comparison because the counties whose date moved are slightly poorer within their groups (within-group correlation between income and a later date: $-0.12$). Under the closest-pass date, the income slope grows from $-5.6$ to $-7.3$, but this is an artifact: shifting the window shrinks the measured drop of poorer, later-hit counties, which widens the rich--poor gap. We therefore keep the state-level dates. The same analysis also shows that richer counties were somewhat more often among those the storm reached first. Adding an indicator for ``storm center passed a day later'' to the main regression lowers the income slope from $-5.6$ to $-3.7$, so part of the landfall-day gap may reflect timing within the state rather than income.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{track_day0_timing.png}
+  \caption{Counties whose day 0 moved: their drop and their income gap both come on state day 0 and $+1$. This tests a county-level day 0 (the date the storm center passed closest). Left: average movement for county-events whose closest-pass date equals the state date (gray, 290) and for those whose closest-pass date is one day later (orange, 118); the dashed line marks the later date. Both groups drop on state day 0. Center and right: the income gap (higher minus lower half) in each group, with 95\% bands. Days are counted from the state date.}
+  \Description{Three line charts. In the left chart both groups drop sharply at state day 0; the later group stays low on day 1 as well. The income gap in both groups is most negative on state day 0.}
+  \label{fig:trackday0}
+\end{figure*}
+
+%% =====================================================================
+\section{Discussion and Limitations}
+\label{sec:limitations}
+
+\subsection{Interpreting the gap}
+
+Within the same storm and state, higher-income counties cut their movement more, and stayed put more, on the day the hurricane hit. The effect is modest, about 3 points on landfall day against storm-level drops of 5 to 24 points, but it is consistent across measures, income contrasts, windows and checks. Our hypothesis that the gap would open during the warning period was not supported: higher- and lower-income counties behaved similarly while watches and warnings went out and in the days after the storm.
+
+This timing pattern constrains the explanations. Prior studies of Harvey and Irma found that wealthier residents evacuated earlier~\cite{deng2021,yabe2020}. At the county level we do not see an earlier departure: if higher-income residents left before landfall in larger numbers, movement in those counties would change during days $-3$ to $-1$, either rising with preparation trips or falling as people left. Instead, the difference appears on landfall day. Several mechanisms fit this pattern. Residents of higher-income counties may be more able to stay home on the day of the storm: more of their jobs can be done remotely or paused, and they may have stocked up in advance. Residents of lower-income counties may be more likely to keep working, to travel for supplies they could not buy earlier, or to move between shelters and homes. A third possibility is that some of the larger drop in higher-income counties reflects evacuations that took residents outside the county in the hours just before landfall, which daily data would assign to day 0. Our data cannot separate these mechanisms, and some readings are not about choice at all: a county with more damage or longer power outages will also show less movement.
+
+The reversal of the sign between naive and within-group comparisons is itself a substantive finding. Across all counties, richer counties seem to respond less, because the poorest counties in the sample took the strongest storms. Any study that pools counties across storms or regions without accounting for exposure risks reaching the opposite conclusion.
+
+\subsection{Limitations}
+
+\paragraph{The data show that movement changed, not why.} Meta's two measures record how much users moved and whether they stayed in one place, not whether they evacuated. Less movement can mean leaving the county, sheltering at home, or being stuck by flooding, closed roads or power outages. We therefore describe a \emph{mobility response}, not evacuation, and our results cannot tell whether higher-income counties were more cautious or more able to stay put. This interpretive caution is shared by earlier work with these data~\cite{hatchett2021}.
+
+\paragraph{County averages.} Each county is one number per day. Responses of different neighborhoods within a county are averaged together, and small local events disappear, which is why wildfires could not be studied. Results describe counties, not people, and should not be read as statements about individual households~\cite{robinson1950}.
+
+\paragraph{Uneven coverage.} The data come from Facebook users with location history enabled, who are not a random sample of residents. Coverage is also uneven by income: 70\% of low-income declared county-events had complete data, against 95\% of high-income ones, and the counties we lose are small (median population 10,700). If the missing small, poor counties responded differently, our estimates would not reflect them. These are also the places planners most need to see.
+
+\paragraph{Timing.} Day 0 is one date per storm and state, and the data are daily. Storms arrive unevenly across a state and across hours; it is not documented whether Meta's days are local or UTC; and our attempt at a county-level date was a day late for many counties. The two-day window is a compromise that blurs short or early responses. Timing is also related to income: controlling for the storm center passing a day later lowers the slope from $-5.6$ to $-3.7$. We did not include this control in the main estimate because the closest-pass date is itself an imperfect measure of when the weather arrived.
+
+\paragraph{Income travels with other things.} Income and poverty are nearly the same variable within groups, and income is related to damage. The gap shrinks within damage groups, and our damage measure is a yes/no indicator. A continuous measure of exposure, such as local wind speed or flood depth, would separate income from storm intensity more cleanly.
+
+\paragraph{Seven storms.} Meta's data end in May 2022, so the study cannot add later storms. With seven storms, intervals are wide, and only Laura and Ida show a clear slope on their own, although leaving out any storm keeps the pooled result below zero. The placebo is close to but not exactly zero ($+1.4$), so a point or two of income-related drift exists without a storm.
+
+\paragraph{The pandemic context.} All seven storms occurred during the COVID-19 pandemic, when higher-income areas could more easily stay home in general~\cite{weill2020}. Comparing counties with same-state comparison counties on the same day and subtracting a pre-storm baseline removes most of this, but the income gap might be different in a normal year.
+
+%% =====================================================================
+\section{Conclusion and Implications}
+\label{sec:conclusion}
+
+Across seven hurricanes and 424 county-events, counties with higher incomes reduced their movement more, and stayed put more, on the day a hurricane hit than lower-income counties hit by the same storm in the same state. The difference is about 3 percentage points between the higher- and lower-income halves and 3.6 points between the top and bottom thirds; doubling income goes with a drop about 4 points larger. These gaps are modest but meaningful. The four strongest storms (Sally, Delta, Ida and Laura) reduced movement by 13 to 24 points at landfall, so a 3-point gap is a sizable share of a storm's effect: if lower-income counties moved 10 points less than normal, higher-income counties in the same storm moved about 13 points less, a response roughly 30\% larger. The 95\% intervals for both gaps exclude zero, so the difference is unlikely to be chance alone. At the same time, income explains only a small part of why individual counties responded differently, so many factors besides income shape how a county reacts to a storm. The gap does not appear while watches and warnings are issued, and it is gone within one to two days. It survives the removal of any single storm, controls for population, damage and car access, an independent set of FEMA dates, and alternative windows, and it is partly explained by damage. It is not explained by distance from the storm's path.
+
+\subsection{Implications for emergency planning}
+
+Our results are descriptive and come from seven storms, so these implications are tentative.
+
+First, help may matter most before the storm hits. On landfall day, more people in lower-income counties were still moving around. If this reflects less ability to stay in, because of work, supplies or housing, rather than less concern, then transport, supplies and shelter provided before landfall may do the most good in these counties.
+
+Second, warnings alone may not close the gap. Higher- and lower-income counties responded similarly while warnings went out; the gap appeared when the storm arrived. The gap may therefore lie in the ability to act on warnings rather than in receiving them, and planners could pair warnings with concrete help, such as transportation and shelter, in counties that respond less.
+
+Third, support should not be allocated by damage alone. Higher-income counties were damaged more often in our sample. Allocating support only by damage may miss income differences in how counties respond, and the counties that cut back least on landfall day are not necessarily the ones that report the most damage.
+
+Finally, anyone using mobility data should watch for gaps in it. Mobility data are increasingly used to monitor disaster response in real time. In our sample, small and lower-income counties were the most likely to be missing. Any operational use of such data should check whose behavior it actually reflects.
+
+\subsection{Future work}
+
+Three extensions would address the main limitations. First, finer-grained data, such as the sub-county grids used in recent wildfire studies~\cite{jiang2026} or origin--destination flows, could separate leaving from sheltering and show which neighborhoods within a county responded. Second, outage and flood data would show who was stuck rather than choosing to stay, and a continuous measure of local wind or flooding would separate exposure from income better than a damage indicator. Third, a county-level day 0 based on when tropical-storm-force winds or heavy rain actually arrived, rather than on the closest pass of the storm center, would sharpen the timing analysis. Adding counties with hurricane emergency (rather than major disaster) declarations would also increase the number of counties per storm and reduce the reliance on Laura and Ida.
+
+\begin{acks}
+We thank Emily Aiken and Prabhmeet Kaur Matta for their feedback on our midterm report, which led to the income-thirds analysis, the window-sensitivity check, the watch and warning event study and the storm-path tests in this paper.
+\end{acks}
+
+\section*{Data and Code Availability}
+\sloppy
+All data are public. The analysis code, processed inputs and figures are in the project repository (notebook \texttt{eda\_income\_hurricanes.ipynb}; storm-path test in \texttt{storm\_track\_day0.ipynb}; landfall-date verification in \texttt{docs/landfall\_dates\_nhc.md}): \url{https://github.com/tobyzhan/hurricane-income-mobility}.
+
+%% ---------- References ----------
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+%% =====================================================================
+\onecolumn % appendix in one column, so its full-width tables and figures can share a page with the heading
+\appendix
+\section{Supplementary Tables and Figures}
+
+\begin{table*}[h]
+  \caption{Landfall dates (day 0) by storm and state, from the NHC Tropical Cyclone Reports. Bold dates were corrected from the AI-drafted list. NHC times are UTC; local times use EDT (UTC$-4$) or CDT (UTC$-5$).}
+  \label{tab:dates}
+  \small
+  \begin{tabularx}{\textwidth}{@{}llp{2.6cm}X@{}}
+    \toprule
+    Storm & States & Day 0 (local) & What the NHC report says \\
+    \midrule
+    Isaias & PR & Jul 30, 2020 & Tropical-storm conditions spread over Puerto Rico late on July 29; the center passed south of the island on July 30. \\
+    Isaias & NC & \textbf{Aug 3, 2020} & Landfall near Ocean Isle Beach at 0310 UTC Aug 4 = 11:10\,pm EDT Aug 3 (AI draft: Aug 4). \\
+    Isaias & MD, DE, NJ, NY, CT & Aug 4, 2020 & Center moved across the Mid-Atlantic and Northeast on Aug 4. \\
+    Laura & LA, TX & Aug 27, 2020 & Landfall near Cameron, LA, about 0600 UTC Aug 27 = 1\,am CDT. \\
+    Sally & AL, FL & Sep 16, 2020 & Landfall at Gulf Shores, AL, about 0945 UTC Sep 16 = 4:45\,am CDT. \\
+    Delta & LA & Oct 9, 2020 & Landfall near Creole, LA, at 2300 UTC Oct 9 = 6\,pm CDT. \\
+    Zeta & LA, MS, AL & Oct 28, 2020 & Landfall near Cocodrie, LA, about 2100 UTC Oct 28 = 4\,pm CDT; crossed Mississippi and Alabama that evening. \\
+    Zeta & GA & Oct 29, 2020 & Moved rapidly across northern Georgia on Oct 29. \\
+    Fred & NC & Aug 17, 2021 & Center over Alabama, Georgia and Tennessee on Aug 17; heavy rain and flooding in western NC. \\
+    Fred & NY & \textbf{Aug 19, 2021} & Remnant system crossed New York on Aug 19 (AI draft: Aug 18). \\
+    Ida & LA & Aug 29, 2021 & Landfall at Port Fourchon, LA, at 1655 UTC Aug 29 = 11:55\,am CDT. \\
+    Ida & MS & \textbf{Aug 30, 2021} & Center entered southwestern Mississippi early on Aug 30 (AI draft: Aug 29). \\
+    Ida (remnants) & PA, NJ, NY, CT, DE & Sep 1, 2021 & Reached southeastern Pennsylvania by 8\,pm EDT Sep 1, then crossed New Jersey and passed south of Long Island overnight. \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{income_by_group.png}
+  \caption{County income in each storm--state group with at least five counties (log scale; county count in brackets). Dots are colored by national income tercile; the dark bar is the group median; vertical lines are the national tercile cut points.}
+  \Description{Strip plot of county incomes by group, showing that most groups span a wide income range.}
+  \label{fig:bygroup}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{income_response_heatmap.png}
+  \caption{Movement relative to comparison counties, by group and day. Rows are storm--state groups with at least five counties (county count in brackets), in storm order; columns are days from landfall. Blue is less movement than comparison counties, red more; values beyond $\pm$30\pp{} are shown as $\pm$30.}
+  \Description{Heatmap with a dark blue column at landfall for most groups and lighter red cells in the days just before.}
+  \label{fig:heatmap}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth]{income_response_by_storm.png}
+  \caption{Movement relative to comparison counties around landfall, by storm, for the higher-income (dark) and lower-income (light) halves of each storm--state group (county count in each panel title). Gray band: baseline days; vertical line: landfall.}
+  \Description{Seven small line charts, one per storm, each with two lines that dip at landfall.}
+  \label{fig:bystorm_move}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth]{income_response_by_storm_stay.png}
+  \caption{Staying put relative to comparison counties around landfall, by storm, for the higher-income (dark) and lower-income (light) halves of each storm--state group. Gray band: baseline days; vertical line: landfall.}
+  \Description{Seven small line charts, one per storm, each with two lines that peak at landfall.}
+  \label{fig:bystorm_stay}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth]{income_response_by_storm_terciles.png}
+  \caption{Movement relative to comparison counties around landfall, by storm and income third. Thirds are set within each storm--state group and then averaged over the storm's states. Gray band: baseline days; vertical line: landfall.}
+  \Description{Seven small line charts, one per storm, each with three lines.}
+  \label{fig:bystorm_thirds}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{income_near_far.png}
+  \caption{Near versus far from the storm's path: no clear difference in the income gap. Landfall response by distance band and income half. Bars are plain averages of each half. The gaps printed above each pair are the higher minus lower half compared within storm $\times$ state group and distance band (like for like), with 95\% intervals from resampling whole storms; both include zero. The plain averages differ more than the like-for-like gaps because the far band mixes storms and states. Distance is from each county's population center to the storm center's path (NHC HURDAT2).}
+  \Description{Grouped bar chart comparing higher and lower income halves within and beyond 150 km of the storm path.}
+  \label{fig:nearfar}
+\end{figure*}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=\textwidth]{income_near_far_map.png}
+  \caption{Close-up: landfall movement by distance from the storm's path (Laura, Delta, Ida). Sample counties in the Gulf states only. Counties are shaded by landfall movement (darker blue = larger drop); counties in the higher-income half of their group have a dark outline. The orange line is the storm center's path (NHC HURDAT2) and the dashed line is 150\,km from it; distance is measured from each county's 2020 population center. The near-versus-far pattern differs from storm to storm. Boundaries: U.S. Census Bureau, 2020.}
+  \Description{Three maps of Louisiana and neighboring states with storm tracks and county shading.}
+  \label{fig:nearfarmap}
+\end{figure*}
+
+\end{document}

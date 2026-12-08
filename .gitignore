@@ -1,0 +1,26 @@
+# Large raw files, downloaded by eda.ipynb on first run
+data/raw/*.zip
+data/raw/DisasterDeclarationsSummaries.csv
+
+# Caches built by the notebooks
+data/processed/
+
+# Secrets: copy .env.example to .env and add your own key
+.env
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# macOS
+.DS_Store
