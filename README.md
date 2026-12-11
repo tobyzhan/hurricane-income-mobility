@@ -2,7 +2,7 @@
 
 **Ethan Lam and Toby Zhang** · University of California San Diego
 
-📄 **Paper:** [`paper/main.pdf`](paper/main.pdf)
+ **Paper:** [`paper/main.pdf`](paper/main.pdf)
 
 Among counties hit by the same hurricane in the same state, do higher-income counties show a larger mobility response around landfall than lower-income counties? We combine daily county mobility data with federal disaster, weather-alert and census data for **424 county-events across seven U.S. hurricanes in 2020–2021** (Isaias, Laura, Sally, Delta, Zeta, Fred and Ida).
 
